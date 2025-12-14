@@ -1,0 +1,846 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>شات دردشة أونلاين</title>
+    <style>
+        /* إعدادات عامة */
+        @import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700&display=swap');
+
+        :root {
+            --primary-color: #007bff;
+            --secondary-color: #6c757d;
+            --success-color: #28a745;
+            --light-bg: #f4f7f6;
+            --dark-text: #333;
+            --border-color: #ddd;
+            --message-sent-bg: #dcf8c6;
+            --message-received-bg: #fff;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Tajawal', sans-serif;
+            background-color: #e9ecef;
+            color: var(--dark-text);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        /* --- واجهة تسجيل الدخول --- */
+        #login-container {
+            background: white;
+            padding: 40px;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            text-align: center;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        #login-container h2 {
+            margin-bottom: 25px;
+            color: var(--primary-color);
+        }
+
+        #login-container input {
+            width: 100%;
+            padding: 12px;
+            margin-bottom: 20px;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            font-size: 16px;
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        #login-container button {
+            width: 100%;
+            padding: 12px;
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        #login-container button:hover {
+            background-color: #0056b3;
+        }
+
+        #login-error {
+            color: red;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        /* --- واجهة الشات --- */
+        #chat-container {
+            display: none;
+            flex-direction: column;
+            width: 100%;
+            height: 90vh;
+            max-width: 800px;
+            max-height: 900px;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        /* رأس الصفحة */
+        #chat-header {
+            background-color: var(--primary-color);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        #user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #username-display {
+            font-weight: bold;
+            font-size: 18px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        #gem-counter {
+            background-color: rgba(255, 255, 255, 0.2);
+            padding: 5px 12px;
+            border-radius: 20px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: bold;
+        }
+
+        #shop-button {
+            background-color: #ffc107;
+            color: var(--dark-text);
+            border: none;
+            padding: 8px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: transform 0.2s;
+        }
+
+        #shop-button:hover {
+            transform: scale(1.05);
+        }
+
+        /* نافذة الرسائل */
+        #messages-window {
+            flex-grow: 1;
+            padding: 20px;
+            overflow-y: auto;
+            background-color: var(--light-bg);
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .message {
+            max-width: 75%;
+            padding: 10px 15px;
+            border-radius: 18px;
+            line-height: 1.5;
+            word-wrap: break-word;
+            position: relative;
+        }
+
+        .message.sent {
+            align-self: flex-end;
+            background-color: var(--message-sent-bg);
+            border-bottom-right-radius: 5px;
+        }
+
+        .message.received {
+            align-self: flex-start;
+            background-color: var(--message-received-bg);
+            border-bottom-left-radius: 5px;
+        }
+
+        .message .sender {
+            font-size: 12px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            color: var(--secondary-color);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .message-content img {
+            max-width: 200px;
+            max-height: 150px;
+            border-radius: 10px;
+            cursor: pointer;
+            margin-top: 5px;
+            display: block;
+        }
+
+        /* حقل إدخال الرسائل */
+        #message-form {
+            display: flex;
+            padding: 15px;
+            border-top: 1px solid var(--border-color);
+            background-color: white;
+            flex-shrink: 0;
+            align-items: center;
+            gap: 10px;
+        }
+
+        #message-input {
+            flex-grow: 1;
+            padding: 12px;
+            border: 1px solid var(--border-color);
+            border-radius: 25px;
+            font-size: 16px;
+            font-family: 'Tajawal', sans-serif;
+        }
+
+        #image-input {
+            display: none;
+        }
+
+        #image-button, #send-button {
+            background-color: var(--secondary-color);
+            color: white;
+            border: none;
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: background-color 0.3s;
+        }
+
+        #send-button {
+            background-color: var(--success-color);
+        }
+
+        #image-button:hover, #send-button:hover {
+            opacity: 0.8;
+        }
+
+        /* --- نافذة المتجر --- */
+        #shop-modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            justify-content: center;
+            align-items: center;
+        }
+
+        #shop-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 15px;
+            text-align: center;
+            width: 90%;
+            max-width: 450px;
+            position: relative;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .close-button {
+            position: absolute;
+            top: 10px;
+            left: 15px;
+            font-size: 28px;
+            font-weight: bold;
+            color: #aaa;
+            cursor: pointer;
+        }
+
+        .close-button:hover {
+            color: black;
+        }
+
+        .shop-item {
+            border: 1px solid var(--border-color);
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .shop-item h3 {
+            margin-bottom: 10px;
+        }
+
+        .shop-item button {
+            background-color: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        .shop-item button:disabled {
+            background-color: #ccc;
+            cursor: not-allowed;
+        }
+        
+        /* --- أنماط الميزات الإضافية --- */
+
+        /* أنيميشن علم فلسطين الواقعي */
+        .palestine-flag {
+            display: inline-block;
+            width: 28px;
+            height: 18px;
+            vertical-align: middle;
+            animation: realisticWave 3s infinite ease-in-out;
+            transform-origin: left center;
+            margin-left: 5px;
+        }
+
+        @keyframes realisticWave {
+            0% { transform: rotate(0deg) scaleY(1); }
+            20% { transform: rotate(3deg) scaleY(0.98); }
+            40% { transform: rotate(-2deg) scaleY(1.02); }
+            60% { transform: rotate(1deg) scaleY(0.99); }
+            80% { transform: rotate(-1deg) scaleY(1.01); }
+            100% { transform: rotate(0deg) scaleY(1); }
+        }
+
+        /* إطار فاخر للاسم */
+        .vip-name-frame {
+            background: linear-gradient(45deg, #FFD700, #FFA500, #FFD700);
+            color: #333;
+            padding: 3px 8px;
+            border-radius: 20px;
+            font-weight: bold;
+            box-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+            animation: shimmer 2s infinite linear;
+            background-size: 200% 100%;
+        }
+
+        @keyframes shimmer {
+            0% { background-position: -200% center; }
+            100% { background-position: 200% center; }
+        }
+
+        /* --- نافذة عرض الصورة المكبرة --- */
+        #image-viewer-modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.85);
+            cursor: pointer;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #image-viewer-modal img {
+            max-width: 90%;
+            max-height: 90%;
+            border-radius: 10px;
+            box-shadow: 0 0 20px white;
+        }
+
+    </style>
+</head>
+<body>
+
+    <!-- واجهة تسجيل الدخول -->
+    <div id="login-container">
+        <h2>مرحباً بك في الشات</h2>
+        <form id="login-form">
+            <input type="text" id="username-input" placeholder="اختر اسم المستخدم" required>
+            <button type="submit">دخول</button>
+        </form>
+        <p id="login-error"></p>
+    </div>
+
+    <!-- واجهة الشات الرئيسية -->
+    <div id="chat-container">
+        <div id="chat-header">
+            <div id="user-info">
+                <span id="username-display"></span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+                <div id="gem-counter">
+                    <span>💎</span>
+                    <span id="gem-count">0</span>
+                </div>
+                <button id="shop-button">المتجر</button>
+            </div>
+        </div>
+
+        <div id="messages-window"></div>
+
+        <form id="message-form">
+            <input type="file" id="image-input" accept="image/*">
+            <button type="button" id="image-button">📷</button>
+            <input type="text" id="message-input" placeholder="اكتب رسالتك..." autocomplete="off">
+            <button type="submit" id="send-button">➤</button>
+        </form>
+    </div>
+
+    <!-- نافذة المتجر -->
+    <div id="shop-modal">
+        <div id="shop-content">
+            <span class="close-button">&times;</span>
+            <h2>متجر الميزات</h2>
+            
+            <div class="shop-item">
+                <h3>🇵🇸 علم فلسطين المرفرف</h3>
+                <p>أضف لمسة وطنية جميلة بجانب اسمك!</p>
+                <p><strong>السعر: 10 💎 جواهر</strong></p>
+                <button id="buy-flag-button">اشتر الآن</button>
+                <p id="shop-message-flag" style="margin-top: 10px;"></p>
+            </div>
+
+            <div class="shop-item">
+                <h3>✨ إطار فاخر للاسم</h3>
+                <p>ميز اسمك بإطار ذهبي متلألئ يعطي انطباعاً بالفخامة!</p>
+                <p><strong>السعر: 20 💎 جواهر</strong></p>
+                <button id="buy-frame-button">اشتر الآن</button>
+                <p id="shop-message-frame" style="margin-top: 10px;"></p>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة عرض الصورة المكبرة -->
+    <div id="image-viewer-modal">
+        <img src="" alt="صورة مكبرة">
+    </div>
+
+    <!-- Firebase SDKs -->
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-storage-compat.js"></script>
+
+    <script>
+        // --- إعدادات Firebase ---
+        const firebaseConfig = {
+            apiKey: "AIzaSyBAg1lDi1bJJ2XOw5AESXWAWEZMqD9fs1Y",
+            authDomain: "sam1-325fc.firebaseapp.com",
+            databaseURL: "https://sam1-325fc-default-rtdb.firebaseio.com",
+            projectId: "sam1-325fc",
+            storageBucket: "sam1-325fc.firebasestorage.app",
+            messagingSenderId: "1028507001776",
+            appId: "1:1028507001776:web:7b758b6753497b6bdeac75",
+            measurementId: "G-RT2BTPY1ZS"
+        };
+
+        // Initialize Firebase
+        firebase.initializeApp(firebaseConfig);
+        const database = firebase.database();
+        const storage = firebase.storage();
+
+        // --- تعريف SVG لعلم فلسطين ---
+        const PALESTINE_FLAG_SVG = `
+            <svg class="palestine-flag" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 27 18" width="27" height="18">
+                <rect width="27" height="18" fill="#000000"/>
+                <rect y="6" width="27" height="6" fill="#FFFFFF"/>
+                <rect y="12" width="27" height="6" fill="#007A3D"/>
+                <polygon points="0,0 10,9 0,18" fill="#CE1126"/>
+            </svg>
+        `;
+
+        // --- إدارة الحالة والتخزين المحلي ---
+        const localstorage = {
+            getUsername: () => localStorage.getItem('chatUsername'),
+            setUsername: (name) => localStorage.setItem('chatUsername', name),
+            getGems: () => parseInt(localStorage.getItem('chatGems') || '0', 10),
+            setGems: (count) => localStorage.setItem('chatGems', count),
+            getFlagOwners: () => JSON.parse(localStorage.getItem('flagOwners') || '{}'),
+            setFlagOwners: (owners) => localStorage.setItem('flagOwners', JSON.stringify(owners)),
+            getFrameOwners: () => JSON.parse(localStorage.getItem('frameOwners') || '{}'),
+            setFrameOwners: (owners) => localStorage.setItem('frameOwners', JSON.stringify(owners)),
+        };
+
+        // --- عناصر DOM ---
+        const loginContainer = document.getElementById('login-container');
+        const loginForm = document.getElementById('login-form');
+        const usernameInput = document.getElementById('username-input');
+        const loginError = document.getElementById('login-error');
+
+        const chatContainer = document.getElementById('chat-container');
+        const usernameDisplay = document.getElementById('username-display');
+        const gemCountDisplay = document.getElementById('gem-count');
+        const messagesWindow = document.getElementById('messages-window');
+        const messageForm = document.getElementById('message-form');
+        const messageInput = document.getElementById('message-input');
+        const imageInput = document.getElementById('image-input');
+        const imageButton = document.getElementById('image-button');
+        const sendButton = document.getElementById('send-button');
+
+        const shopButton = document.getElementById('shop-button');
+        const shopModal = document.getElementById('shop-modal');
+        const shopCloseButton = document.querySelector('.close-button');
+        const buyFlagButton = document.getElementById('buy-flag-button');
+        const shopMessageFlag = document.getElementById('shop-message-flag');
+        const buyFrameButton = document.getElementById('buy-frame-button');
+        const shopMessageFrame = document.getElementById('shop-message-frame');
+
+        const imageViewerModal = document.getElementById('image-viewer-modal');
+        const imageViewerImg = imageViewerModal.querySelector('img');
+
+        let currentUsername = '';
+        let userFeatures = {};
+
+        // --- الدوال الرئيسية ---
+
+        // عرض واجهة الشات
+        function showChat() {
+            currentUsername = localstorage.getUsername();
+            userFeatures = {
+                gems: localstorage.getGems(),
+                hasFlag: localstorage.getFlagOwners()[currentUsername] || false,
+                hasFrame: localstorage.getFrameOwners()[currentUsername] || false
+            };
+            
+            updateUsernameDisplay();
+            updateGemDisplay();
+            
+            loginContainer.style.display = 'none';
+            chatContainer.style.display = 'flex';
+            messageInput.focus();
+            
+            loadMessages();
+        }
+
+        // تحديث عرض الجواهر
+        function updateGemDisplay() {
+            gemCountDisplay.textContent = userFeatures.gems;
+        }
+
+        // تحديث عرض اسم المستخدم مع الميزات
+        function updateUsernameDisplay() {
+            let usernameHTML = currentUsername;
+
+            if (userFeatures.hasFrame) {
+                usernameHTML = `<span class="vip-name-frame">${usernameHTML}</span>`;
+            }
+
+            if (userFeatures.hasFlag) {
+                usernameHTML = `${PALESTINE_FLAG_SVG} ${usernameHTML}`;
+            }
+
+            usernameDisplay.innerHTML = usernameHTML;
+        }
+
+        // تحميل الرسائل من Firebase
+        function loadMessages() {
+            const messagesRef = database.ref('messages');
+            messagesRef.off(); // إزالة المستمعين القدامى لتجنب التكرار
+            
+            messagesRef.on('child_added', (snapshot) => {
+                const messageData = snapshot.val();
+                addMessageToWindow(messageData);
+            });
+        }
+
+        // إرسال رسالة نصية
+        function sendMessage(e) {
+            e.preventDefault();
+            const messageText = messageInput.value.trim();
+            if (messageText === '') return;
+
+            const message = {
+                sender: currentUsername,
+                content: messageText,
+                type: 'text',
+                timestamp: Date.now(),
+                features: userFeatures
+            };
+
+            database.ref('messages').push(message);
+            messageInput.value = '';
+            
+            updateMessageCountAndGems();
+        }
+
+        // إرسال صورة
+        function sendImage(e) {
+            const file = e.target.files[0];
+            if (file && file.type.startsWith('image/')) {
+                const storageRef = storage.ref(`images/${file.name}`);
+                const uploadTask = storageRef.put(file);
+
+                uploadTask.on('state_changed', 
+                    (snapshot) => {
+                        // يمكن إضافة شريط تقدم هنا
+                    },
+                    (error) => {
+                        console.error("Error uploading image:", error);
+                    },
+                    () => {
+                        uploadTask.snapshot.ref.getDownloadURL().then((downloadURL) => {
+                            const message = {
+                                sender: currentUsername,
+                                content: downloadURL,
+                                type: 'image',
+                                timestamp: Date.now(),
+                                features: userFeatures
+                            };
+                            database.ref('messages').push(message);
+                            updateMessageCountAndGems();
+                        });
+                    }
+                );
+            }
+            imageInput.value = '';
+        }
+
+        // تحديث عدد الرسائل والجواهر (محلي)
+        function updateMessageCountAndGems() {
+            // هذه الدالة الآن فقط لتحديث الجواهر المحلية
+            // يمكن تعديلها لاحقاً لحفظ عدد الرسائل في Firebase أيضاً
+            // في هذا النموذج، نمنح جوهرة لكل 5 رسائل يتم إرسالها من هذا الجهاز
+            const messageCount = parseInt(localStorage.getItem('messageCount') || '0', 10) + 1;
+            localStorage.setItem('messageCount', messageCount);
+
+            if (messageCount % 5 === 0) {
+                userFeatures.gems++;
+                localstorage.setGems(userFeatures.gems);
+                updateGemDisplay();
+                showNotification('🎉 لقد حصلت على جوهرة جديدة! 💎');
+            }
+        }
+
+        // إضافة الرسالة أو الصورة إلى نافذة الدردشة
+        function addMessageToWindow(messageData) {
+            const messageDiv = document.createElement('div');
+            const isSent = messageData.sender === currentUsername;
+            messageDiv.classList.add('message', isSent ? 'sent' : 'received');
+
+            const senderDiv = document.createElement('div');
+            senderDiv.classList.add('sender');
+            
+            let senderHTML = messageData.sender;
+
+            if (messageData.features.hasFrame) {
+                senderHTML = `<span class="vip-name-frame">${senderHTML}</span>`;
+            }
+            
+            if (messageData.features.hasFlag) {
+                senderHTML = `${PALESTINE_FLAG_SVG} ${senderHTML}`;
+            }
+            
+            senderDiv.innerHTML = senderHTML;
+
+            const contentDiv = document.createElement('div');
+            contentDiv.classList.add('message-content');
+
+            if (messageData.type === 'text') {
+                contentDiv.textContent = messageData.content;
+            } else if (messageData.type === 'image') {
+                const img = document.createElement('img');
+                img.src = messageData.content;
+                img.alt = 'صورة';
+                img.addEventListener('click', () => showImageModal(messageData.content));
+                contentDiv.appendChild(img);
+            }
+
+            messageDiv.appendChild(senderDiv);
+            messageDiv.appendChild(contentDiv);
+            
+            messagesWindow.appendChild(messageDiv);
+            messagesWindow.scrollTop = messagesWindow.scrollHeight;
+        }
+
+        // عرض نافذة الصورة المكبرة
+        function showImageModal(src) {
+            imageViewerImg.src = src;
+            imageViewerModal.style.display = 'flex';
+        }
+
+        // عرض إشعار مؤقت
+        function showNotification(message) {
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed; bottom: 100px; left: 50%; transform: translateX(-50%);
+                background-color: #28a745; color: white; padding: 10px 20px;
+                border-radius: 8px; z-index: 1001; font-weight: bold;
+                animation: fadeInOut 3s forwards;
+            `;
+            notification.textContent = message;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 3000);
+        }
+
+        // --- معالجات الأحداث ---
+
+        // تسجيل الدخول
+        loginForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = usernameInput.value.trim();
+            if (name.length < 3) {
+                loginError.textContent = 'الاسم يجب أن يكون 3 أحرف على الأقل.';
+                return;
+            }
+            
+            localstorage.setUsername(name);
+            localStorage.setItem('messageCount', '0'); // إعادة تعيين عداد الرسائل
+            showChat();
+        });
+
+        // إرسال الرسالة
+        messageForm.addEventListener('submit', sendMessage);
+        
+        // فتح نافذة اختيار الصورة
+        imageButton.addEventListener('click', () => imageInput.click());
+        imageInput.addEventListener('change', sendImage);
+
+        // فتح المتجر
+        shopButton.addEventListener('click', () => {
+            shopModal.style.display = 'flex';
+            shopMessageFlag.textContent = '';
+            shopMessageFrame.textContent = '';
+            updateShopButtons();
+        });
+
+        // إغلاق المتجر
+        shopCloseButton.addEventListener('click', () => {
+            shopModal.style.display = 'none';
+        });
+        window.addEventListener('click', (e) => {
+            if (e.target === shopModal) {
+                shopModal.style.display = 'none';
+            }
+        });
+
+        // شراء العلم
+        buyFlagButton.addEventListener('click', () => {
+            if (userFeatures.hasFlag) {
+                shopMessageFlag.textContent = 'لقد اشتريت هذه الميزة بالفعل!';
+                shopMessageFlag.style.color = 'orange';
+                return;
+            }
+
+            if (userFeatures.gems >= 10) {
+                userFeatures.gems -= 10;
+                userFeatures.hasFlag = true;
+                
+                localstorage.setGems(userFeatures.gems);
+                const flagOwners = localstorage.getFlagOwners();
+                flagOwners[currentUsername] = true;
+                localstorage.setFlagOwners(flagOwners);
+                
+                updateGemDisplay();
+                updateUsernameDisplay();
+                updateShopButtons();
+                
+                shopMessageFlag.textContent = 'تم الشراء بنجاح! 🇵🇸';
+                shopMessageFlag.style.color = 'green';
+            } else {
+                shopMessageFlag.textContent = 'ليس لديك جواهر كافية!';
+                shopMessageFlag.style.color = 'red';
+            }
+        });
+
+        // شراء الإطار
+        buyFrameButton.addEventListener('click', () => {
+            if (userFeatures.hasFrame) {
+                shopMessageFrame.textContent = 'لقد اشتريت هذه الميزة بالفعل!';
+                shopMessageFrame.style.color = 'orange';
+                return;
+            }
+
+            if (userFeatures.gems >= 20) {
+                userFeatures.gems -= 20;
+                userFeatures.hasFrame = true;
+
+                localstorage.setGems(userFeatures.gems);
+                const frameOwners = localstorage.getFrameOwners();
+                frameOwners[currentUsername] = true;
+                localstorage.setFrameOwners(frameOwners);
+                
+                updateGemDisplay();
+                updateUsernameDisplay();
+                updateShopButtons();
+                
+                shopMessageFrame.textContent = 'تم الشراء بنجاح! ✨';
+                shopMessageFrame.style.color = 'green';
+            } else {
+                shopMessageFrame.textContent = 'ليس لديك جواهر كافية!';
+                shopMessageFrame.style.color = 'red';
+            }
+        });
+
+        // تحديث حالة أزرار الشراء في المتجر
+        function updateShopButtons() {
+            if (userFeatures.hasFlag) {
+                buyFlagButton.textContent = 'تم الشراء';
+                buyFlagButton.disabled = true;
+            } else {
+                buyFlagButton.textContent = 'اشتر الآن';
+                buyFlagButton.disabled = false;
+            }
+
+            if (userFeatures.hasFrame) {
+                buyFrameButton.textContent = 'تم الشراء';
+                buyFrameButton.disabled = true;
+            } else {
+                buyFrameButton.textContent = 'اشتر الآن';
+                buyFrameButton.disabled = false;
+            }
+        }
+
+        // إغلاق نافذة عرض الصورة
+        imageViewerModal.addEventListener('click', () => {
+            imageViewerModal.style.display = 'none';
+        });
+
+        // --- بدء التطبيق ---
+        window.onload = () => {
+            if (localstorage.getUsername()) {
+                showChat();
+            }
+        };
+
+        // إضافة أنيميشن للإشعارات
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeInOut {
+                0% { opacity: 0; transform: translate(-50%, 20px); }
+                20% { opacity: 1; transform: translate(-50%, 0); }
+                80% { opacity: 1; transform: translate(-50%, 0); }
+                100% { opacity: 0; transform: translate(-50%, -20px); }
+            }
+        `;
+        document.head.appendChild(style);
+
+    </script>
+</body>
+</html>
